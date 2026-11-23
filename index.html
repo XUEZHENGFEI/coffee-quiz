@@ -303,6 +303,7 @@
     <div class="topbar" data-page-node-id="xUOp4gcZwDHRmhd3PBU5H7">
       <span data-page-node-id="ukBFqsQtGngIcCPEGBV2NX">第 <b id="qNow" style="color:#c89a63" data-page-node-id="EHH3CfxUECDpwnxAOIH9On">1</b> / <span id="qTotal" data-page-node-id="T23Du8VAywo2FGfG4lgJCe">0</span> 题</span>
       <span id="scoreLive" data-page-node-id="JC7bTpjfuayOKRFuIws5SJ">已答 0</span>
+      <span id="timerLive" style="color:var(--coral);font-weight:700;font-variant-numeric:tabular-nums" data-page-node-id="Tm3Kp9xQ2wLb7Vn4Rs8YdF">用时 0.000秒</span>
     </div>
     <div class="progbar" data-page-node-id="bhEtsn7b31ambCKulEcjs9"><div class="progfill" id="progFill" data-page-node-id="bA05RcjweQweRwsvXbwxra"></div></div>
     <div class="progtext" id="catNow" data-page-node-id="z54PnnluWIhKHnqsqKU1mP"></div>
@@ -718,8 +719,21 @@ window.BANK=[
     $('statAnswered').textContent = st.total;
     $('statPct').textContent = st.total ? Math.round(st.right/st.total*100)+'%' : '\u2014';
   }
-  var sessionStartTs = 0;
+  var sessionStartTs = 0;      // Date.now() 毫秒时间戳（用于展示/排序兜底）
+  var sessionStartHr = 0;      // performance.now() 高精度起点（亚毫秒）
   var pendingEntry = null; // 待签名落盘的快照
+
+  // 高精度计时器：优先 performance.now()（亚毫秒），降级 Date.now()
+  function nowHr(){
+    return (window.performance && typeof window.performance.now === 'function')
+      ? window.performance.now()
+      : Date.now();
+  }
+  function elapsedMs(){
+    if(!sessionStartHr) return 0;
+    var d = nowHr() - sessionStartHr;
+    return d > 0 ? Math.round(d) : 0;
+  }
 
   function recordRound(total, right){
     var st = loadStats();
@@ -729,7 +743,8 @@ window.BANK=[
     saveStats(st);
     renderStats();
 
-    var dur = sessionStartTs ? Math.round((Date.now() - sessionStartTs)/1000) : 0;
+    var durMs = elapsedMs();
+    var dur = Math.round(durMs / 1000);
     var cats = chosenCats.slice();
     pendingEntry = {
       id: 'r' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
@@ -737,7 +752,8 @@ window.BANK=[
       total: total,
       right: right,
       pct: total ? Math.round(right/total*100) : 0,
-      duration: dur,
+      duration: dur,          // 旧字段：整秒（向后兼容）
+      durationMs: durMs,      // 新字段：毫秒
       cats: cats,
       sig: ''
     };
@@ -894,6 +910,7 @@ window.BANK=[
       right: entry.right,
       pct: entry.pct,
       duration: entry.duration || 0,
+      durationMs: durMsOf(entry),
       cats: (entry.cats||[]).join(','),
       browser: navigator.userAgent.slice(0, 80),
       ts: entry.ts
@@ -1220,10 +1237,30 @@ window.BANK=[
   }
   function saveHistory(arr){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(arr)); }catch(e){} }
 
-  function fmtDuration(sec){
-    if(!sec || sec<0) return '—';
-    var m=Math.floor(sec/60), s=sec%60;
-    return m>0 ? (m+'分'+s+'秒') : (s+'秒');
+  // 用时格式化（毫秒级）
+  // 兼容：旧记录只有 duration(秒)，新记录有 durationMs(毫秒)
+  function durMsOf(r){
+    if(r && typeof r.durationMs === 'number' && !isNaN(r.durationMs)) return r.durationMs;
+    if(r && typeof r.duration === 'number' && !isNaN(r.duration)) return r.duration * 1000;
+    return 0;
+  }
+  function fmtDurationMs(ms){
+    ms = Math.max(0, Math.round(Number(ms)||0));
+    if(ms <= 0) return '—';
+    var m = Math.floor(ms/60000);
+    var s = Math.floor((ms%60000)/1000);
+    var msPart = ms%1000;
+    var secStr = m>0 ? (String(s).length<2 ? '0'+s : s) : String(s);
+    var tail = msPart>0 ? ('.'+pad3(msPart)) : '';
+    return m>0 ? (m+'分'+secStr+tail+'秒') : (secStr+tail+'秒');
+  }
+  function pad3(n){
+    var s = String(n);
+    while(s.length<3) s = '0'+s;
+    return s;
+  }
+  function fmtDuration(rec){
+    return fmtDurationMs(durMsOf(rec));
   }
   function fmtDateTime(ts){
     var d=new Date(ts), p=function(n){return n<10?('0'+n):n;};
@@ -1232,7 +1269,7 @@ window.BANK=[
   function rankHistory(arr){
     var sorted = arr.slice().sort(function(a,b){
         if(b.pct!==a.pct) return b.pct-a.pct;
-        return (a.duration||1e9) - (b.duration||1e9);
+        return durMsOf(a) - durMsOf(b);
       });
     var rank = {};
     sorted.forEach(function(r,i){ rank[r.id] = i+1; });
@@ -1264,7 +1301,7 @@ window.BANK=[
          +     '<div class="rank-badge '+badgeCls+'">'+badgeText+'</div>'
          +     '<div style="min-width:0">'
          +       '<div style="font-weight:700">'+r.right+'/'+r.total+' <span style="color:var(--cream-dim);font-weight:400;font-size:11px">· '+fmtDateTime(r.ts)+'</span></div>'
-         +       '<div class="meta">'+catsText+' · 用时 '+fmtDuration(r.duration)+sigHtml+'</div>'
+         +       '<div class="meta">'+catsText+' · 用时 '+fmtDuration(r)+sigHtml+'</div>'
          +     '</div>'
          +   '</div>'
          +   '<div class="right-meta">'
@@ -1308,14 +1345,14 @@ window.BANK=[
     var first = arr.slice().sort(function(a,b){return a.ts-b.ts;})[0];
     var last = arr.slice().sort(function(a,b){return b.ts-a.ts;})[0];
     arr.forEach(function(r){
-      sumRight += r.right; sumTotal += r.total; sumDur += (r.duration||0);
+      sumRight += r.right; sumTotal += r.total; sumDur += durMsOf(r);
       if(r.pct > max.pct) max = r;
       if(r.pct < min.pct) min = r;
       var s = (r.sig||'').trim();
       if(s) sigSet[s] = (sigSet[s]||0) + 1;
     });
     var avgPct = sumTotal ? Math.round(sumRight/sumTotal*100) : 0;
-    var avgDur = Math.round(sumDur/total);
+    var avgDur = total ? Math.round(sumDur/total) : 0;   // 毫秒
     var sigCount = Object.keys(sigSet).length;
 
     // 签名排行
@@ -1329,7 +1366,7 @@ window.BANK=[
     // 按正确率排名
     var sorted = arr.slice().sort(function(a,b){
       if(b.pct!==a.pct) return b.pct-a.pct;
-      return (a.duration||1e9)-(b.duration||1e9);
+      return durMsOf(a)-durMsOf(b);
     });
     var rank = {};
     sorted.forEach(function(r,i){ rank[r.id] = i+1; });
@@ -1345,7 +1382,7 @@ window.BANK=[
       return '<div class="prof-row">'
         + '<div class="rank-badge '+bc+'">'+rc+'</div>'
         + '<span class="prof-pct">'+r.pct+'%</span>'
-        + '<span class="prof-meta">'+r.right+'/'+r.total+' · '+fmtDateTime(r.ts)+' · 用时 '+fmtDuration(r.duration)+'</span>'
+        + '<span class="prof-meta">'+r.right+'/'+r.total+' · '+fmtDateTime(r.ts)+' · 用时 '+fmtDuration(r)+'</span>'
         + sigBadge
         + '</div>';
     }).join('');
@@ -1367,7 +1404,7 @@ window.BANK=[
       + '<div class="prof-stats">'
       +   '<div class="prof-stat"><span class="v">'+total+'</span><span class="l">总轮次</span></div>'
       +   '<div class="prof-stat"><span class="v">'+avgPct+'%</span><span class="l">总平均</span></div>'
-      +   '<div class="prof-stat"><span class="v">'+fmtDuration(avgDur)+'</span><span class="l">平均用时</span></div>'
+      +   '<div class="prof-stat"><span class="v">'+fmtDurationMs(avgDur)+'</span><span class="l">平均用时</span></div>'
       +   '<div class="prof-stat"><span class="v">'+sigCount+'</span><span class="l">签名人数</span></div>'
       + '</div>'
       + '<div class="prof-summary">'
@@ -1394,12 +1431,12 @@ window.BANK=[
     var total = mine.length;
     var sumRight = 0, sumTotal = 0, sumDur = 0, max = {pct:-1}, min = {pct:101};
     mine.forEach(function(r){
-      sumRight += r.right; sumTotal += r.total; sumDur += (r.duration||0);
+      sumRight += r.right; sumTotal += r.total; sumDur += durMsOf(r);
       if(r.pct > max.pct) max = r;
       if(r.pct < min.pct) min = r;
     });
     var avgPct = sumTotal ? Math.round(sumRight/sumTotal*100) : 0;
-    var avgDur = Math.round(sumDur/total);
+    var avgDur = total ? Math.round(sumDur/total) : 0;   // 毫秒
     var first = mine.slice().sort(function(a,b){return a.ts-b.ts;})[0];
 
     // 历史列表按时间倒序
@@ -1418,7 +1455,7 @@ window.BANK=[
       }
       return '<div class="prof-row">'
         + '<span class="prof-pct">' + r.pct + '%</span>'
-        + '<span class="prof-meta">' + r.right + '/' + r.total + ' · ' + fmtDateTime(r.ts) + ' · 用时 ' + fmtDuration(r.duration) + '</span>'
+        + '<span class="prof-meta">' + r.right + '/' + r.total + ' · ' + fmtDateTime(r.ts) + ' · 用时 ' + fmtDuration(r) + '</span>'
         + '<span class="prof-diff">' + diff + '</span>'
         + '</div>';
     }).join('');
@@ -1435,7 +1472,7 @@ window.BANK=[
       + '<div class="prof-stats">'
       +   '<div class="prof-stat"><span class="v">' + total + '</span><span class="l">轮次</span></div>'
       +   '<div class="prof-stat"><span class="v">' + avgPct + '%</span><span class="l">平均</span></div>'
-      +   '<div class="prof-stat"><span class="v">' + fmtDuration(avgDur) + '</span><span class="l">平均用时</span></div>'
+      +   '<div class="prof-stat"><span class="v">' + fmtDurationMs(avgDur) + '</span><span class="l">平均用时</span></div>'
       + '</div>'
       + '<div class="prof-summary">'
       +   maxRow
@@ -1592,9 +1629,34 @@ window.BANK=[
     if(!wrongQs){ arr=shuffle(arr); if(arr.length>chosenCount)arr=arr.slice(0,chosenCount); }
     if(!arr.length){showAlert('\u5f53\u524d\u8303\u56f4\u6ca1\u6709\u53ef\u51fa\u9898\u7684\u9898\u76ee');return;}
     sessionStartTs = Date.now();
+    sessionStartHr = nowHr();
     arr.forEach(shuffleOpts);
     session=arr;answers=new Array(session.length).fill(null);idx=0;
     wrongs=[];switchView('viewQuiz');render();
+    startTimer();
+  }
+
+  // ---- 实时用时（毫秒级）----
+  var timerHandle = null;
+  function startTimer(){
+    stopTimer();
+    tickTimer();
+    // 33ms ≈ 30fps，足够毫秒级观感且不费电
+    timerHandle = setInterval(tickTimer, 33);
+  }
+  function stopTimer(){
+    if(timerHandle){ clearInterval(timerHandle); timerHandle = null; }
+  }
+  function tickTimer(){
+    var el = $('timerLive');
+    if(!el) return;
+    var ms = elapsedMs();
+    var m = Math.floor(ms/60000);
+    var s = Math.floor((ms%60000)/1000);
+    var msp = ms%1000;
+    var secStr = m>0 ? (String(s).length<2 ? '0'+s : s) : String(s);
+    var tail = '.'+pad3(msp);
+    el.textContent = m>0 ? ('用时 '+m+'分'+secStr+tail+'秒') : ('用时 '+secStr+tail+'秒');
   }
 
   function render(){
@@ -1645,15 +1707,18 @@ window.BANK=[
   $('btnQuit').onclick=function(){showConfirm('提前结束本轮？将按已答题目计分。', function(){showResult();});};
 
   function showResult(){
+    stopTimer();
     var total=session.length,right=0;wrongs=[];
     session.forEach(function(b,i){if(answers[i]===b.ans)right++;else wrongs.push(b);});
     var pct=total?Math.round(right/total*100):0;
     $('scorePct').textContent=pct+'%';$('scoreFrac').textContent=right+' / '+total;
     $('ring').style.setProperty('--p',(pct*3.6)+'deg');
+    var durMsTxt = fmtDurationMs(elapsedMs());
     var s='<div class="row2"><span>作答题数</span><span>'+total+'</span></div>'
       +'<div class="row2"><span>答对</span><span style="color:#7fb069">'+right+'</span></div>'
       +'<div class="row2"><span>答错</span><span style="color:#e06b5b">'+(total-right)+'</span></div>'
-      +'<div class="row2"><span>正确率</span><span style="color:#c89a63">'+pct+'%</span></div>';
+      +'<div class="row2"><span>正确率</span><span style="color:#c89a63">'+pct+'%</span></div>'
+      +'<div class="row2"><span>用时</span><span style="color:#ff7e6b;font-variant-numeric:tabular-nums">'+durMsTxt+'</span></div>';
     var cmap={};session.forEach(function(b,i){(cmap[b.cat]=cmap[b.cat]||{t:0,r:0});cmap[b.cat].t++;if(answers[i]===b.ans)cmap[b.cat].r++;});
     s+='<div class="lbl2">章节正确率</div>';
     Object.keys(cmap).forEach(function(c){var v=cmap[c],pp=Math.round(v.r/v.t*100);
@@ -1677,7 +1742,7 @@ window.BANK=[
   };
   $('btnRetryWrong').onclick=function(){if(!wrongs.length)return;reviewOpen=false;$('reviewBox').classList.add('hidden');start(wrongs.map(function(b){return b.q;}));};
   $('btnAgain').onclick=function(){reviewOpen=false;$('reviewBox').classList.add('hidden');start();};
-  $('btnHome').onclick=function(){switchView('viewStart');};
+  $('btnHome').onclick=function(){stopTimer();switchView('viewStart');};
   $('btnStart').onclick=function(){start();};
   $('btnAll').onclick=function(){chosenCats=[];Array.prototype.forEach.call(catBox.children,function(x){x.className='chip';});start();};
   // 暴露初始化钩子，门卫通过后调用

@@ -78,7 +78,7 @@ export async function onRequestGet({ request, env }) {
   /* 加载更多 */
   .more-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 0;margin-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--cream-dim)}
   .more-bar b{color:var(--coral);font-weight:800}
-  .dur{display:inline-block;background:rgba(200,154,99,.18);color:var(--caramel-deep);font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;letter-spacing:.3px}
+  .dur{display:inline-block;background:rgba(200,154,99,.18);color:var(--caramel-deep);font-size:12px;font-weight:700;padding:3px 10px;border-radius:8px;letter-spacing:.3px;white-space:nowrap;font-variant-numeric:tabular-nums}
   footer{text-align:center;color:var(--cream-dim);font-size:11px;margin-top:20px;line-height:1.8;opacity:.7}
   footer a{color:var(--coral);text-decoration:none}
   @media (max-width:600px){.grid{grid-template-columns:repeat(2,1fr)}.rank-badge{width:26px;height:26px;line-height:26px;font-size:12px}}
@@ -127,13 +127,26 @@ var DATA_URL = '/api/ranking';
 var data = null;
 
 function fmtDate(ts){if(!ts||ts<1e11)return'—';var d=new Date(ts),p=function(n){return n<10?('0'+n):n;};return(d.getMonth()+1)+'-'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes());}
-function fmtDuration(sec){
-  sec = Math.max(0, parseInt(sec||0, 10));
-  if(sec < 60) return sec + '秒';
-  var m = Math.floor(sec/60), s = sec%60;
-  if(s === 0) return m + '分';
-  return m + '分' + s + '秒';
+// 用时格式化（毫秒级）
+// 兼容：旧记录只有 duration(秒)，新记录有 duration_ms(毫秒)
+function durMsOf(r){
+  if(!r) return 0;
+  if(typeof r.duration_ms === 'number' && !isNaN(r.duration_ms)) return r.duration_ms;
+  if(typeof r.duration === 'number' && !isNaN(r.duration)) return r.duration * 1000;
+  return 0;
 }
+function pad3(n){var s=String(n);while(s.length<3)s='0'+s;return s;}
+function fmtDurationMs(ms){
+  ms = Math.max(0, Math.round(Number(ms)||0));
+  if(ms <= 0) return '—';
+  var m = Math.floor(ms/60000);
+  var s = Math.floor((ms%60000)/1000);
+  var msPart = ms%1000;
+  var secStr = m>0 ? (String(s).length<2 ? '0'+s : s) : String(s);
+  var tail = msPart>0 ? ('.'+pad3(msPart)) : '';
+  return m>0 ? (m+'分'+secStr+tail+'秒') : (secStr+tail+'秒');
+}
+function fmtDuration(r){return fmtDurationMs(durMsOf(r));}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
 
 async function load(){
@@ -184,7 +197,7 @@ function render(){
       + '<td class="sig">'+esc(r.sig)+'</td>'
       + '<td>'+r.right+'/'+r.total+'</td>'
       + '<td><div style="display:flex;align-items:center;gap:8px"><div class="pct">'+r.pct+'%</div><div class="pct-bar"><div class="f" style="width:'+r.pct+'%"></div></div></div></td>'
-      + '<td><span class="dur">'+fmtDuration(r.duration)+'</span></td>'
+      + '<td><span class="dur">'+fmtDuration(r)+'</span></td>'
       + '<td class="right-meta">'+fmtDate(r.ts)+'</td>'
       + '<td><button class="btn-ghost-sm row-del" data-sig="'+esc(r.sig)+'" title="删除该签名所有记录">删除</button></td>'
       + '</tr>';
