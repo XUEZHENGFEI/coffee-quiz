@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: 管理员清空排行榜
-// 需密码校验（与前端一致：Peets123），删除所有记录
+// 需密码校验（与前端一致：Peets666），删除所有记录
 // URL: POST /api/admin/clear
 export async function onRequestPost({ request, env }) {
   const CORS = {
@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const data = await request.json().catch(() => ({}));
     const pwd = String(data.pwd || '');
-    if (pwd !== 'Peets123') {
+    if (pwd !== 'Peets666') {
       return jsonResp({ ok: false, error: '密码错误' }, 403, CORS);
     }
 
