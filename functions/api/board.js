@@ -87,7 +87,7 @@ export async function onRequestGet({ request, env }) {
 <body>
 <div class="wrap">
   <header>
-    <div class="kicker">企业内部的使用</div>
+    <div class="kicker">企业内部使用</div>
     <h1>咖啡文化排行榜</h1>
     <div class="updated" id="updated">加载中...</div>
   </header>
