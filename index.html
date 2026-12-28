@@ -77,12 +77,19 @@
   .opt.wrong{border-color:var(--red);background:rgba(217,84,63,.10)}
   .opt.wrong .let{background:var(--red);color:#fff}
   .opt.dim{opacity:.5}
+  .opt.pick .let{border-radius:9px}
+  .opt.sel{border-color:var(--caramel-deep);background:rgba(200,154,99,.16)}
+  .opt.sel .let{background:var(--caramel-deep);color:#fff}
+  .opt.sel .let::before{content:"✓ "}
+  .tag.multi{background:linear-gradient(135deg,var(--caramel),var(--caramel-deep))}
+  .multi-hint{margin-top:12px;font-size:13px;color:var(--cream-dim);line-height:1.6}
   .feedback{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;display:none}
   .feedback.show{display:block}
   .feedback.ok{background:rgba(127,168,106,.15);border:1px solid var(--green);color:#3a5c2a}
   .feedback.no{background:rgba(217,84,63,.12);border:1px solid var(--red);color:#7a2818}
   .feedback b{color:var(--cream)}
   .feedback .right-ans{margin-top:4px;display:block;color:var(--caramel-deep)}
+  .rmine{margin-top:4px;font-size:12px;color:var(--red);line-height:1.6}
   .foot-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
   .foot-nav .btn{flex:0 0 auto;padding:12px 22px;font-size:14px}
 
@@ -291,7 +298,7 @@
         <button class="btn primary" id="btnStart" data-page-node-id="1yHyMGRYGt98ZT5iMFGGW9">开始答题</button>
       </div>
     </div>
-    <footer data-page-node-id="HUveTXwGBh6ufMFExRH5Nu">题库共 <b id="bankCount" data-page-node-id="nay9Tfmdo3mUYGYh4gcilL">0</b> 题 · 每次随机抽题、选项乱序<br data-page-node-id="0lZE6yQsfIeEu1nFM4lG3Z">四选一 · 选后即时对答案 · 含章节正确率与错题回顾</footer>
+    <footer data-page-node-id="HUveTXwGBh6ufMFExRH5Nu">题库共 <b id="bankCount" data-page-node-id="nay9Tfmdo3mUYGYh4gcilL">0</b> 题 · 每次随机抽题、选项乱序<br data-page-node-id="0lZE6yQsfIeEu1nFM4lG3Z">单选 / 多选 · 选后即时对答案 · 含章节正确率与错题回顾</footer>
   </div>
 
   <!-- 答题 -->
@@ -311,6 +318,7 @@
       <div class="tag" id="qTag" data-page-node-id="hQZaLoKixd0R55EazIm1aV">章节</div>
       <div class="qtext" id="qText" data-page-node-id="JwN3FP6XmNFedXKT28DAyb"></div>
       <div class="opts" id="optList" data-page-node-id="qonCGVzdEx6DafU7xgT4ly"></div>
+      <div class="multi-hint hidden" id="multiHint">☑ 多选题：可选择多项，全部选对才得分。选好后点「确定答案」。</div>
       <div class="feedback" id="fbBox" data-page-node-id="q7tkUnTYbFpIOUW2jLa3fL"></div>
       <div class="foot-nav" data-page-node-id="o9wuk1XEDRBm5V9OT9Naqn">
         <button class="btn ghost" id="btnPrev" style="visibility:hidden" data-page-node-id="hCudIlP7qce8SHTC5nIVW6">← 上一题</button>
@@ -532,78 +540,80 @@ window.BANK=[
   {cat: "Peets知识库", q: "瑰夏（Geisha/Gesha）品种最初的发源地是", opts: ["哥伦比亚", "埃塞俄比亚", "巴拿马", "肯尼亚"], ans: 1},
   {cat: "Peets知识库", q: "肯尼亚咖啡最具标志性的风味特点是", opts: ["浓郁巧克力", "强烈的黑醋栗/莓果酸质", "草本香料", "坚果奶油"], ans: 1},
   {cat: "Peets知识库", q: "SCA杯测评分中，达到多少分以上算\"精品咖啡\"", opts: ["70分以上", "80分以上", "90分以上", "95分以上"], ans: 1},
-  {cat: "单一产地咖啡-埃塞俄比亚 耶加雪菲", q: "耶加雪菲所属的咖啡产区大区（Peet's 产地三分法）是？", opts: ["拉丁美洲", "东非", "亚太（亚洲/太平洋）", "加勒比"], ans: 1},
+// >>> WB_EXPAND_BEGIN （种植地域 + 制作方式 扩充题）
+  {cat: "单一产地咖啡-埃塞俄比亚 耶加雪菲", q: "关于耶加雪菲的产地归属，下列正确的有？", opts: ["属于东非产区", "属于非洲", "属于拉丁美洲", "属于亚太产区"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-埃塞俄比亚 耶加雪菲", q: "耶加雪菲能形成明亮柑橘酸质与馥郁花香，主要得益于？", opts: ["低海拔炎热平原", "高海拔热带高原、昼夜温差大的环境", "海边盐碱土壤", "温室恒温种植"], ans: 1},
-  {cat: "单一产地咖啡-埃塞俄比亚 耶加雪菲", q: "耶加雪菲这类花香柑橘调的豆子，最适合用哪种方式展现细腻风味？", opts: ["手冲（滴滤）", "加大量牛奶的拿铁", "久煮后加焦糖", "与深烘豆拼配做浓缩"], ans: 0},
+  {cat: "单一产地咖啡-埃塞俄比亚 耶加雪菲", q: "耶加雪菲这类花香柑橘调的豆子，适合的冲煮方式有？", opts: ["手冲（滴滤）", "冰手冲", "加大量牛奶的拿铁", "与深烘豆拼配做浓缩"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-埃塞俄比亚 耶加雪菲", q: "顾客想清楚喝到耶加雪菲的花香与果酸，咖啡师应优先推荐？", opts: ["摩卡", "拿铁", "手冲黑咖啡", "焦糖玛奇朵"], ans: 2},
-  {cat: "单一产地咖啡-埃塞俄比亚 果丁丁", q: "果丁丁（Banko Gotiti）所属的咖啡产区大区是？", opts: ["东非", "拉丁美洲", "亚太", "加勒比"], ans: 0},
+  {cat: "单一产地咖啡-埃塞俄比亚 果丁丁", q: "果丁丁产区所在的埃塞俄比亚，下列描述正确的有？", opts: ["是咖啡的发源地", "位于非洲东部", "位于南美洲", "是阿拉伯半岛国家"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-埃塞俄比亚 果丁丁", q: "埃塞俄比亚咖啡多为原生种（Heirloom），这与下列哪项关系最密切？", opts: ["作为咖啡发源地，当地拥有极丰富的咖啡基因多样性", "全国只种一个单一品种", "温室育种", "人工转基因改良"], ans: 0},
-  {cat: "单一产地咖啡-埃塞俄比亚 果丁丁", q: "果丁丁为浅烘、百香果厌氧日晒处理，最推荐的冲煮方式是？", opts: ["意式浓缩", "手冲", "法压后加奶", "土耳其咖啡"], ans: 1},
+  {cat: "单一产地咖啡-埃塞俄比亚 果丁丁", q: "浅烘、百香果厌氧日晒的果丁丁，适合的冲煮方式有？", opts: ["手冲", "冰手冲", "意式浓缩做重奶咖", "反复煮沸"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-埃塞俄比亚 果丁丁", q: "浅度烘焙的果丁丁手冲时，研磨与水温应如何把握？", opts: ["研磨偏粗、水温偏低", "研磨适当偏细、水温较高（约 92-94°C）以充分萃取", "极细粉 + 100°C 沸水", "无需讲究"], ans: 1},
-  {cat: "单一产地咖啡-埃塞俄比亚 利姆古吉", q: "利姆与古吉两个产区都位于哪个咖啡产区大区？", opts: ["拉丁美洲", "亚太", "东非", "中东"], ans: 2},
+  {cat: "单一产地咖啡-埃塞俄比亚 利姆古吉", q: "与利姆古吉（埃塞俄比亚）同属东非咖啡产区的国家有？", opts: ["肯尼亚", "卢旺达", "布隆迪", "巴西"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-埃塞俄比亚 利姆古吉", q: "古吉产区咖啡种植海拔可达 1500-2300 米，高海拔对咖啡的主要影响是？", opts: ["成熟更快、酸度更低", "成熟更慢、豆体密度更高、酸质更明亮", "咖啡因完全消失", "豆子松软无风味"], ans: 1},
-  {cat: "单一产地咖啡-埃塞俄比亚 利姆古吉", q: "利姆古吉带红色核果与伯爵红茶调性，适合的冲煮方式是？", opts: ["手冲 / 滴滤", "只能用意式机", "只能冷萃", "反复煮沸"], ans: 0},
+  {cat: "单一产地咖啡-埃塞俄比亚 利姆古吉", q: "利姆古吉带红色核果与伯爵红茶调性，适合的冲煮方式有？", opts: ["手冲", "美式滴滤", "法压", "反复煮沸"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-埃塞俄比亚 利姆古吉", q: "若顾客觉得手冲利姆古吉偏酸，最合理的调整是？", opts: ["调粗研磨并降低水温", "适当调细研磨或提高水温，加强萃取", "把豆子再烘深一点", "多加牛奶"], ans: 1},
-  {cat: "单一产地咖啡-巴西喜拉多 红波旁", q: "巴西喜拉多所属的咖啡产区大区是？", opts: ["东非", "亚太", "拉丁美洲", "加勒比"], ans: 2},
+  {cat: "单一产地咖啡-巴西喜拉多 红波旁", q: "关于巴西喜拉多红波旁的产区归属，下列正确的有？", opts: ["属于拉丁美洲", "属于南美洲", "属于东非", "属于亚太"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-巴西喜拉多 红波旁", q: "喜拉多（Cerrado）是巴西著名的咖啡产区，其咖啡的典型特点是？", opts: ["低酸、坚果巧克力、醇厚度高", "强烈花香与柑橘酸", "草本土壤味", "像肯尼亚一样的黑醋栗酸"], ans: 0},
-  {cat: "单一产地咖啡-巴西喜拉多 红波旁", q: "巴西喜拉多红波旁坚果巧克力、醇厚度高，最适合制作？", opts: ["手冲浅烘对比", "意式浓缩及拿铁等奶咖", "冰滴", "虹吸"], ans: 1},
+  {cat: "单一产地咖啡-巴西喜拉多 红波旁", q: "巴西喜拉多红波旁坚果巧克力、醇厚度高，适合的制作方式有？", opts: ["意式浓缩", "拿铁等奶咖", "法压", "加大量焦糖掩盖风味"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-巴西喜拉多 红波旁", q: "用法压壶冲煮喜拉多红波旁，口感会？", opts: ["更醇厚、坚果甜感更突出", "完全失去风味", "极酸", "无法萃取"], ans: 0},
-  {cat: "单一产地咖啡-哥伦比亚 霞光", q: "霞光中的哥伦比亚豆属于哪个咖啡产区大区？", opts: ["亚太", "中东", "东非", "拉丁美洲"], ans: 3},
+  {cat: "单一产地咖啡-哥伦比亚 霞光", q: "霞光中的哥伦比亚豆，与下列哪些国家同属拉丁美洲产区？", opts: ["巴西", "哥斯达黎加", "秘鲁", "肯尼亚"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-哥伦比亚 霞光", q: "哥伦比亚咖啡种植的地理优势是？", opts: ["安第斯山脉高海拔、火山土壤、一年可多次采收", "低海拔平原", "沙漠气候", "极地气候"], ans: 0},
-  {cat: "单一产地咖啡-哥伦比亚 霞光", q: "霞光为浅烘、水果酸质与花香突出，最适合的冲煮方式是？", opts: ["法压", "手冲", "意式浓缩", "摩卡壶"], ans: 1},
+  {cat: "单一产地咖啡-哥伦比亚 霞光", q: "浅烘的霞光水果酸质与花香突出，适合的冲煮方式有？", opts: ["手冲", "冰手冲", "意式浓缩做重奶咖", "反复煮沸"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-哥伦比亚 霞光", q: "霞光中拼入的埃塞俄比亚豆，主要带来的贡献是？", opts: ["烟熏味", "泥土味", "花香与明亮的果酸层次", "咸味"], ans: 2},
-  {cat: "单一产地咖啡-秘鲁 卡哈玛卡", q: "秘鲁卡哈玛卡所属的咖啡产区大区是？", opts: ["亚洲", "大洋洲", "东非", "拉丁美洲"], ans: 3},
+  {cat: "单一产地咖啡-秘鲁 卡哈玛卡", q: "秘鲁卡哈玛卡位于安第斯山脉，下列哪些咖啡产国同样位于安第斯山脉？", opts: ["哥伦比亚", "秘鲁", "埃塞俄比亚", "牙买加"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-秘鲁 卡哈玛卡", q: "秘鲁咖啡多由小农合作社生产，这种模式的特点是？", opts: ["农户分散种植，由合作社统一处理与销售", "单一大型庄园垄断", "政府统一定价", "生豆不经处理直接出口"], ans: 0},
-  {cat: "单一产地咖啡-秘鲁 卡哈玛卡", q: "卡哈玛卡有烤苹果、海盐焦糖与肉桂风味，适合的冲煮方式是？", opts: ["手冲与滴滤都合适", "只能做浓缩", "只能做冷萃", "不能用法压"], ans: 0},
+  {cat: "单一产地咖啡-秘鲁 卡哈玛卡", q: "卡哈玛卡烤苹果、海盐焦糖与肉桂风味，适合的冲煮方式有？", opts: ["手冲", "滴滤", "法压", "反复煮沸"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-秘鲁 卡哈玛卡", q: "卡哈玛卡中度烘焙、口感顺滑，顾客偏好清爽黑咖啡时应推荐？", opts: ["加奶油的摩卡", "手冲黑咖啡", "双份浓缩加糖浆", "冰沙"], ans: 1},
-  {cat: "单一产地咖啡-牙买加 蓝山", q: "牙买加蓝山所属的咖啡产区大区是？", opts: ["东非", "亚太", "中东", "拉丁美洲及加勒比地区"], ans: 3},
+  {cat: "单一产地咖啡-牙买加 蓝山", q: "关于牙买加蓝山的地理归属，下列正确的有？", opts: ["属于拉丁美洲及加勒比地区", "是加勒比海岛国", "属于东非", "属于亚太"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-牙买加 蓝山", q: "蓝山咖啡种植于牙买加蓝山山脉，当地的气候特点是？", opts: ["云雾缭绕、凉爽湿润、昼夜温差大", "炎热干燥的沙漠", "常年冰冻", "常年高温多雨的赤道低地"], ans: 0},
-  {cat: "单一产地咖啡-牙买加 蓝山", q: "蓝山咖啡口感温和均衡、酸度细腻，经典的冲煮方式是？", opts: ["手冲或法压", "加辣椒", "与深烘豆拼配", "反复煮沸"], ans: 0},
+  {cat: "单一产地咖啡-牙买加 蓝山", q: "蓝山咖啡口感温和均衡、酸度细腻，经典的冲煮方式有？", opts: ["手冲", "法压", "反复煮沸", "加大量糖浆"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-牙买加 蓝山", q: "蓝山价格昂贵、风味细腻，制作时应特别注意？", opts: ["用沸水长时间煮以提炼风味", "新鲜研磨、控制粉水比，避免过萃掩盖细腻风味", "加大量奶盖", "反复研磨多次"], ans: 1},
-  {cat: "单一产地咖啡-中国云南 孟连 重山", q: "中国云南孟连所属的咖啡产区大区是？", opts: ["拉丁美洲", "东非", "亚洲", "加勒比"], ans: 2},
+  {cat: "单一产地咖啡-中国云南 孟连 重山", q: "与云南孟连一样位于亚洲的咖啡产区有？", opts: ["中国云南", "印度尼西亚", "越南", "哥伦比亚"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-中国云南 孟连 重山", q: "云南孟连地处澜沧江流域、横断山区，其咖啡种植条件是？", opts: ["高海拔、干湿季分明、昼夜温差大", "低海拔热带雨林", "温带海洋性气候", "极地苔原"], ans: 0},
-  {cat: "单一产地咖啡-中国云南 孟连 重山", q: "孟连重山带红葡萄浆果与花香、可可香料余韵，最推荐的冲煮方式是？", opts: ["意式浓缩", "手冲", "摩卡壶", "土耳其壶"], ans: 1},
+  {cat: "单一产地咖啡-中国云南 孟连 重山", q: "孟连重山带红葡萄浆果与花香，适合的冲煮方式有？", opts: ["手冲", "冰手冲", "意式浓缩做重奶咖", "反复煮沸"], multi: true, ans: [0, 1]},
   {cat: "单一产地咖啡-中国云南 孟连 重山", q: "重山同时采用水洗与厌氧日晒两种处理法，主要目的是？", opts: ["降低成本", "延长保质期", "去除咖啡因", "兼顾干净度与发酵果香的层次"], ans: 3},
-  {cat: "单一产地咖啡-优胜美地 双山", q: "优胜美地双山的咖啡豆来自哪三大产区大区的组合？", opts: ["东非 + 拉丁美洲 + 太平洋（巴布亚新几内亚）", "仅拉丁美洲", "仅亚洲", "巴西 + 越南"], ans: 0},
+  {cat: "单一产地咖啡-优胜美地 双山", q: "优胜美地双山的咖啡豆来自哪些产区大区？", opts: ["东非（埃塞俄比亚）", "拉丁美洲（哥伦比亚）", "亚太（巴布亚新几内亚）", "中东"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-优胜美地 双山", q: "巴布亚新几内亚属于哪个咖啡产区大区？", opts: ["拉丁美洲", "东非", "亚太（亚洲/太平洋）", "欧洲"], ans: 2},
-  {cat: "单一产地咖啡-优胜美地 双山", q: "双山风味平衡、果汁感饱满，适合的冲煮方式是？", opts: ["只能做浓缩", "手冲与滴滤", "只能冷萃", "不能做黑咖啡"], ans: 1},
+  {cat: "单一产地咖啡-优胜美地 双山", q: "双山风味平衡、果汁感饱满，适合的冲煮方式有？", opts: ["手冲", "滴滤", "美式", "反复煮沸"], multi: true, ans: [0, 1, 2]},
   {cat: "单一产地咖啡-优胜美地 双山", q: "双山做成门店美式咖啡，风味表现是？", opts: ["酸甜平衡、果汁感明显", "苦涩难咽", "只有酸味", "必须加奶才好喝"], ans: 0},
-  {cat: "拼配咖啡-低因迪克森少校", q: "低因迪克森少校中的印尼豆属于哪个咖啡产区大区？", opts: ["拉丁美洲", "东非", "加勒比", "亚太（亚洲/太平洋）"], ans: 3},
+  {cat: "拼配咖啡-低因迪克森少校", q: "低因迪克森少校中的印尼豆，与下列哪些同属亚太咖啡产区？", opts: ["印度尼西亚（苏门答腊）", "巴布亚新几内亚", "哥伦比亚", "埃塞俄比亚"], multi: true, ans: [0, 1]},
   {cat: "拼配咖啡-低因迪克森少校", q: "印尼苏门答腊咖啡以湿刨法著称，其典型风味是？", opts: ["草本、泥土、低酸醇厚", "花香柑橘", "明亮果酸", "海盐焦糖"], ans: 0},
   {cat: "拼配咖啡-低因迪克森少校", q: "关于低因咖啡，下列说法正确的是？", opts: ["低因咖啡完全不含咖啡因", "低因咖啡是未成熟的咖啡豆", "低因咖啡并非零咖啡因，只是含量大幅降低", "低因咖啡没有风味"], ans: 2},
-  {cat: "拼配咖啡-低因迪克森少校", q: "低因迪克森少校为深烘，适合的冲煮方式是？", opts: ["只能冷萃", "只能浅烘手冲", "不能做浓缩", "意式浓缩、奶咖、法压均可"], ans: 3},
-  {cat: "拼配咖啡-迪克森少校", q: "迪克森少校的四个产地分别属于哪些产区大区？", opts: ["拉丁美洲（哥伦比亚、哥斯达黎加）+ 亚太（苏门答腊、巴布亚新几内亚）", "全部来自非洲", "全部来自拉丁美洲", "亚洲 + 非洲"], ans: 0},
+  {cat: "拼配咖啡-低因迪克森少校", q: "低因迪克森少校为深烘，适合的冲煮方式有？", opts: ["意式浓缩", "法压", "滴滤", "只能冷萃"], multi: true, ans: [0, 1, 2]},
+  {cat: "拼配咖啡-迪克森少校", q: "迪克森少校的四个产地中，属于拉丁美洲的有？", opts: ["哥伦比亚", "哥斯达黎加", "苏门答腊", "巴布亚新几内亚"], multi: true, ans: [0, 1]},
   {cat: "拼配咖啡-迪克森少校", q: "哥斯达黎加咖啡属于哪个产区大区，典型特点是什么？", opts: ["东非；花香浓郁", "亚太；泥土草本", "拉丁美洲；干净、明亮果酸、均衡", "加勒比；烟熏"], ans: 2},
-  {cat: "拼配咖啡-迪克森少校", q: "迪克森少校深度烘焙、醇厚度高，最经典的制作方式是？", opts: ["意式浓缩（可延伸美式、拿铁）", "冰滴", "浅烘手冲", "冷泡后加果汁"], ans: 0},
+  {cat: "拼配咖啡-迪克森少校", q: "迪克森少校深度烘焙、醇厚度高，适合的制作方式有？", opts: ["意式浓缩", "美式", "拿铁", "高温久煮"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-迪克森少校", q: "迪克森少校适合做奶咖的原因是？", opts: ["它花香突出", "它咖啡因低", "它是浅烘", "深烘的醇厚与焦糖甜感能与牛奶很好融合"], ans: 3},
-  {cat: "拼配咖啡-多明戈大街", q: "多明戈大街的三个咖啡豆产地都来自哪个大区？", opts: ["东非", "拉丁美洲", "亚太", "非洲 + 亚洲"], ans: 1},
-  {cat: "拼配咖啡-多明戈大街", q: "多明戈大街坚果与太妃糖甜香、精妙平衡，适合的冲煮方式是？", opts: ["手冲、滴滤、法压均可", "只能做浓缩", "只能做冰饮", "不能做黑咖啡"], ans: 0},
+  {cat: "拼配咖啡-多明戈大街", q: "多明戈大街的三个产地都来自拉丁美洲，下列属于拉丁美洲的国家有？", opts: ["哥伦比亚", "哥斯达黎加", "危地马拉", "肯尼亚"], multi: true, ans: [0, 1, 2]},
+  {cat: "拼配咖啡-多明戈大街", q: "多明戈大街坚果与太妃糖甜香、精妙平衡，适合的冲煮方式有？", opts: ["手冲", "滴滤", "法压", "只能做浓缩"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-多明戈大街", q: "用多明戈大街制作拿铁，风味表现是？", opts: ["出现强烈发酵感", "酸到无法入口", "坚果太妃糖甜香与牛奶融合，口感顺滑", "只有苦味"], ans: 2},
   {cat: "拼配咖啡-多明戈大街", q: "中度烘焙的多明戈大街手冲时，研磨度建议？", opts: ["极细粉状", "极粗块状", "不研磨", "中等研磨（接近海盐粗细）"], ans: 3},
-  {cat: "拼配咖啡-法式烘焙", q: "「法式烘焙」这个名称的来源是？", opts: ["一种深度烘焙风格的名称，与产地无关", "法国种植的咖啡豆", "法国的品牌", "必须用法国水冲煮"], ans: 0},
+  {cat: "拼配咖啡-法式烘焙", q: "法式烘焙的咖啡豆来自拉丁美洲，拉丁美洲产区的咖啡通常具有哪些风味特点？", opts: ["坚果", "巧克力", "焦糖甜感", "典型的泥土发酵香"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-法式烘焙", q: "法式烘焙混合烟熏、黑巧与焦糖，加入牛奶制作拿铁的效果是？", opts: ["变得非常酸", "烟熏黑巧与牛奶融合，浓郁有冲击力", "没有任何味道", "出现花香"], ans: 1},
+  {cat: "拼配咖啡-法式烘焙", q: "法式烘焙深烘、烟熏黑巧，适合的冲煮方式有？", opts: ["法压", "意式浓缩", "滴滤", "低温短时萃取"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-法式烘焙", q: "深烘豆（如法式烘焙）手冲时，为避免苦涩一般建议？", opts: ["调细研磨、用沸水长时间萃取", "粉水比放大到 1:1", "多次煮沸", "适当调粗研磨、降低水温（约 88-92°C）、缩短时间"], ans: 3},
-  {cat: "拼配咖啡-法式烘焙", q: "法式烘焙与皮爷家常、迪克森少校同属深烘，三者冲煮上的共同点是？", opts: ["都只适合手冲", "都适合法压、意式浓缩等能体现醇厚度的方式", "都必须冷萃", "都不能加奶"], ans: 1},
-  {cat: "拼配咖啡-浓缩咖啡", q: "皮爷浓缩（ESP）最核心的用途是？", opts: ["作为意式浓缩及拿铁、卡布奇诺等意式饮品的基底", "只用于手冲", "只用于冷萃", "只能做冰滴"], ans: 0},
+  {cat: "拼配咖啡-浓缩咖啡", q: "皮爷浓缩的咖啡豆来自哪些产区大区？", opts: ["拉丁美洲", "印尼（亚太）", "东非", "加勒比"], multi: true, ans: [0, 1]},
+  {cat: "拼配咖啡-浓缩咖啡", q: "皮爷浓缩（ESP）适合制作哪些饮品？", opts: ["意式浓缩", "美式", "拿铁", "手冲浅烘对比"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-浓缩咖啡", q: "皮爷浓缩萃取时丰富的油脂（Crema）来自？", opts: ["加入的奶油", "牛奶", "深烘拼配在高压萃取下释放的二氧化碳与油脂", "糖浆"], ans: 2},
-  {cat: "拼配咖啡-浓缩咖啡", q: "用皮爷浓缩制作美式咖啡的正确做法是？", opts: ["浓缩咖啡加牛奶", "手冲后加奶油", "浓缩咖啡加糖浆和奶油", "浓缩咖啡加热水（或冰水）"], ans: 3},
   {cat: "拼配咖啡-浓缩咖啡", q: "皮爷浓缩中拉丁美洲豆与印尼豆各自的作用是？", opts: ["两者都只提供酸度", "拉美豆提供均衡甜感，印尼豆增加醇厚度与层次", "印尼豆仅用于降低成本", "拉美豆只提供苦味"], ans: 1},
   {cat: "拼配咖啡-皮爷家常", q: "皮爷家常被 Alfred Peet 称为 Peet's“入门咖啡”，原因是？", opts: ["它是浅烘", "它咖啡因低", "它只用于冷萃", "风味平衡、柑橘香料与醇厚兼备，各种冲煮方式都表现出色"], ans: 3},
-  {cat: "拼配咖啡-皮爷家常", q: "皮爷家常适合的冲煮方式包括？", opts: ["滴滤、法压、意式浓缩皆可", "只能手冲", "只能冷萃", "只能虹吸"], ans: 0},
+  {cat: "拼配咖啡-皮爷家常", q: "皮爷家常适合的冲煮方式有？", opts: ["滴滤", "法压", "意式浓缩", "只能冷萃"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-皮爷家常", q: "顾客想买一款“家里怎么煮都好喝”的豆子，应优先推荐？", opts: ["果丁丁", "皮爷家常", "百利冷萃", "牙买加蓝山"], ans: 1},
   {cat: "拼配咖啡-皮爷家常", q: "皮爷家常与法式烘焙同为深烘拉丁美洲豆，两者的主要区别是？", opts: ["皮爷家常带柑橘与香料、香甜醇厚；法式烘焙更偏烟熏黑巧", "完全相同", "皮爷家常是浅烘", "法式烘焙是中烘"], ans: 0},
-  {cat: "拼配咖啡-百利冷萃", q: "百利冷萃的四个产地中，属于东非的是哪三个？", opts: ["肯尼亚、哥伦比亚、巴西", "埃塞俄比亚、秘鲁、牙买加", "肯尼亚、埃塞俄比亚、卢旺达", "卢旺达、哥斯达黎加、巴拿马"], ans: 2},
+  {cat: "拼配咖啡-百利冷萃", q: "百利冷萃的四个产地中，属于东非的有？", opts: ["肯尼亚", "埃塞俄比亚", "卢旺达", "哥伦比亚"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-百利冷萃", q: "百利冷萃拼配中非洲豆的主要作用是？", opts: ["提供明亮果汁感与柑橘、黑莓果酸", "提供泥土味", "增加烟熏味", "降低成本"], ans: 0},
-  {cat: "拼配咖啡-百利冷萃", q: "百利冷萃最推荐的制作方式是？", opts: ["高温手冲", "冷萃（冷水长时间浸泡）", "意式浓缩", "土耳其咖啡"], ans: 1},
+  {cat: "拼配咖啡-百利冷萃", q: "百利冷萃适合的制作方式有？", opts: ["冷萃", "冰滴", "冰手冲", "高温久煮"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-百利冷萃", q: "冷萃咖啡的制作原理是？", opts: ["热水快速萃取", "蒸汽蒸煮", "高压短时萃取", "冷水长时间（通常 12-20 小时）缓慢萃取，口感顺滑、酸苦更低"], ans: 3},
-  {cat: "拼配咖啡-创世巨星", q: "创世巨星拼配了哪两大产区的咖啡豆？", opts: ["拉丁美洲与东非", "拉丁美洲与亚太", "非洲与亚洲", "仅拉丁美洲"], ans: 0},
+  {cat: "拼配咖啡-创世巨星", q: "创世巨星的咖啡豆分别来自哪些产区大区？", opts: ["拉丁美洲", "东非", "亚太", "加勒比"], multi: true, ans: [0, 1]},
   {cat: "拼配咖啡-创世巨星", q: "创世巨星同时采用水洗与日晒两种处理法，各自的贡献是？", opts: ["水洗带来烟熏味，日晒带来泥土味", "两者只为降低成本", "两者没有区别", "水洗带来干净柑橘酸质，日晒增加甜感与果香层次"], ans: 3},
-  {cat: "拼配咖啡-创世巨星", q: "创世巨星带柑橘巧克力与太妃糖余味，适合的冲煮方式是？", opts: ["只能冷萃", "只能法压", "手冲、滴滤皆宜，也可做浓缩", "不能做黑咖啡"], ans: 2},
+  {cat: "拼配咖啡-创世巨星", q: "创世巨星带柑橘巧克力与太妃糖余味，适合的冲煮方式有？", opts: ["手冲", "滴滤", "意式浓缩", "只能冷萃"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-创世巨星", q: "用创世巨星制作拿铁，风味表现是？", opts: ["柑橘巧克力与牛奶结合，带太妃糖甜感", "只有酸味", "出现烟熏味", "完全没有风味"], ans: 0},
-  {cat: "拼配咖啡-大航海家", q: "大航海家的四个产地中，来自东非的是？", opts: ["哥伦比亚", "巴西", "哥斯达黎加", "埃塞俄比亚"], ans: 3},
-  {cat: "拼配咖啡-大航海家", q: "大航海家的三个拉丁美洲产地是？", opts: ["哥伦比亚、巴西、哥斯达黎加", "肯尼亚、卢旺达、埃塞俄比亚", "秘鲁、牙买加、墨西哥", "巴拿马、危地马拉、洪都拉斯"], ans: 0},
-  {cat: "拼配咖啡-大航海家", q: "大航海家有焦糖甜感与榛果风味，适合的制作方式是？", opts: ["只能做冰饮", "手冲、滴滤，也适合做拿铁", "只能冷萃", "不能加奶"], ans: 1},
+  {cat: "拼配咖啡-大航海家", q: "大航海家的四个产地中，属于拉丁美洲的有？", opts: ["哥伦比亚", "巴西", "哥斯达黎加", "埃塞俄比亚"], multi: true, ans: [0, 1, 2]},
+  {cat: "拼配咖啡-大航海家", q: "大航海家有焦糖甜感与榛果风味，适合的制作方式有？", opts: ["手冲", "滴滤", "拿铁", "只能冷萃"], multi: true, ans: [0, 1, 2]},
   {cat: "拼配咖啡-大航海家", q: "用大航海家制作拿铁，风味效果是？", opts: ["风味被完全掩盖", "变得很酸", "榛果焦糖与牛奶搭配，甜香顺滑、无需额外糖浆", "出现苦涩"], ans: 2},
+  {cat: "拼配咖啡-大航海家", q: "大航海家是中国市场限定款，其拼配思路是？", opts: ["以三个拉丁美洲产地打底，加入埃塞俄比亚豆提升果香与层次", "全部使用亚洲豆", "只用浅烘豆", "单一庄园豆"], ans: 0},
+  // <<< WB_EXPAND_END
 ];
 </script>
 <script>
@@ -723,7 +733,9 @@ window.BANK=[
     var idxs=[0,1,2,3]; shuffle(idxs);
     var oldOpts=b.opts, oldAns=b.ans;
     b.opts=idxs.map(function(x){return oldOpts[x];});
-    b.ans=idxs.indexOf(oldAns);
+    // 多选题 ans 是数组，逐个重映射
+    if(Array.isArray(oldAns)) b.ans=oldAns.map(function(x){return idxs.indexOf(x);});
+    else b.ans=idxs.indexOf(oldAns);
   }
   
   function closeModal(){$('modalMask').classList.add('hidden');}
@@ -1139,14 +1151,16 @@ window.BANK=[
       var B = String(r[cB]||'').trim().slice(0,100);
       var C = String(r[cC]||'').trim().slice(0,100);
       var D = String(r[cD]||'').trim().slice(0,100);
-      var ansRaw = String(r[cAns]||'').trim().toUpperCase();
-      var ansIdx = 'ABCD'.indexOf(ansRaw.charAt(0));
-      if(!cat || !q || !A || !B || !C || !D || ansIdx < 0){
+      // 答案列：单个字母=单选；多个字母（如 ABD / A,B,D / A|B|D）=多选
+      var ansRaw = String(r[cAns]||'').trim().toUpperCase().replace(/[^A-D]/g,'');
+      var ansIdxs = [];
+      for(var ci=0;ci<ansRaw.length;ci++){var ai='ABCD'.indexOf(ansRaw.charAt(ci));if(ai>=0&&ansIdxs.indexOf(ai)<0)ansIdxs.push(ai);}
+      if(!cat || !q || !A || !B || !C || !D || !ansIdxs.length || ansIdxs.length>4){
         bad++;
-        if(errors.length < 5) errors.push('第 '+(i+1)+' 行：必填项缺失或答案非 A/B/C/D');
+        if(errors.length < 5) errors.push('第 '+(i+1)+' 行：必填项缺失或答案非 A/B/C/D（多选题可填多个字母，如 ABD）');
         continue;
       }
-      items.push({cat:cat, q:q, opts:[A,B,C,D], ans:ansIdx});
+      items.push({cat:cat, q:q, opts:[A,B,C,D], ans:(ansIdxs.length>1?ansIdxs:ansIdxs[0])});
       ok++;
     }
     parsedBankRows = items;
@@ -1161,8 +1175,8 @@ window.BANK=[
         + '<td>'+(i+1)+'</td>'
         + '<td>'+bankEsc(r.cat)+'</td>'
         + '<td>'+bankEsc(r.q)+'</td>'
-        + '<td>'+bankEsc(r.opts[r.ans])+'</td>'
-        + '<td>'+'ABCD'[r.ans]+'</td>'
+        + '<td>'+(Array.isArray(r.ans)?r.ans.map(function(x){return bankEsc(r.opts[x]);}).join(' / '):bankEsc(r.opts[r.ans]))+'</td>'
+        + '<td>'+(Array.isArray(r.ans)?r.ans.map(function(x){return 'ABCD'[x];}).join(''):('ABCD'[r.ans]))+'</td>'
         + '</tr>';
     }).join('');
     var moreNote = items.length > 50 ? '<div style="padding:8px;color:var(--cream-dim);font-size:12px">…还有 '+(items.length-50)+' 道未预览（导出时全部包含）</div>' : '';
@@ -1206,7 +1220,7 @@ window.BANK=[
     sb.push('window.BANK = window.BANK || [];');
     sb.push('window.BANK = window.BANK.concat([');
     items.forEach(function(r){
-      sb.push('  {cat: '+JSON.stringify(r.cat)+', q: '+JSON.stringify(r.q)+', opts: ['+r.opts.map(function(o){return JSON.stringify(o);}).join(', ')+'], ans: '+r.ans+'},');
+      sb.push('  {cat: '+JSON.stringify(r.cat)+', q: '+JSON.stringify(r.q)+', opts: ['+r.opts.map(function(o){return JSON.stringify(o);}).join(', ')+'], '+(Array.isArray(r.ans)?('multi: true, ans: ['+r.ans.join(', ')+']'):('ans: '+r.ans))+'},');
     });
     sb.push(']);');
     var content = sb.join('\n');
@@ -1235,7 +1249,7 @@ window.BANK=[
         csvField(r.opts[1]||''),
         csvField(r.opts[2]||''),
         csvField(r.opts[3]||''),
-        'ABCD'[r.ans||0]
+        (Array.isArray(r.ans)?r.ans.map(function(x){return 'ABCD'[x];}).join(''):'ABCD'[r.ans||0])
       ].join(','));
     });
     var content = BOM + lines.join('\r\n');
@@ -1273,7 +1287,8 @@ window.BANK=[
     var sample = [
       ['章节','题目','选项A','选项B','选项C','选项D','答案(A/B/C/D)'],
       ['单一产地咖啡-埃塞俄比亚 耶加雪菲','埃塞俄比亚 耶加雪菲 这款单一产地咖啡的烘焙度是？','浅度烘焙','中度烘焙','深度烘焙','法式烘焙','C'],
-      ['单一产地咖啡-埃塞俄比亚 耶加雪菲','埃塞俄比亚 耶加雪菲 的官方风味描述是？','芬芳的薰衣草香气，明亮而优雅的柑橘风味以及悠长的香料余韵','香甜的烤坚果与浓郁可可风味，饱满而醇厚','成熟的黑布林风味，黑糖甜感中带有一丝香料的余韵','烤苹果和海盐焦糖风味、伴随肉桂与巧克力的余韵','A'],
+      ['单一产地咖啡-埃塞俄比亚 耶加雪菲','埃塞俄比亚 耶加雪菲 的官方风味描述是？','芬芳的薰衣草香气，明亮而优雅的柑橘风味以及悠长的香料余韵','香甜的烤坚果与浓郁可可风味，饱满而醇厚','成熟的黑布林风味，黑糖甜感中带有一丝香料的余韵','烤苹果和海盐焦糖风味、伴随肉桂与巧克力的余韵','B'],
+      ['拼配咖啡-皮爷家常','【示例·多选题】皮爷家常适合的冲煮方式有？','滴滤','法压','意式浓缩','只能冷萃','ABC'],
       ['拼配咖啡-迪克森少校','【示例】请填你自己的题目','选项A','选项B','选项C','选项D','A'],
       ['咖啡基础-萃取','【示例】意式浓缩的萃取时间一般是？','15-20秒','20-30秒','30-45秒','60秒以上','B']
     ];
@@ -1285,7 +1300,7 @@ window.BANK=[
     a.href = url; a.download = '模板_咖啡题库导入.csv';
     document.body.appendChild(a); a.click();
     setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
-    $('bankImportHint').innerHTML = '✅ 已下载模板（含 4 行示例）→ 用 Excel 打开后填新题 → 回到「📂 选择文件」上传';
+    $('bankImportHint').innerHTML = '✅ 已下载模板（含 5 行示例，其中 1 道多选题）→ 用 Excel 打开后填新题 → 回到「📂 选择文件」上传。<br>💡 多选题的「答案」列填多个字母即可（如 <code>ABD</code>），单选题填一个字母。';
   }
 
 
@@ -1679,8 +1694,24 @@ window.BANK=[
   function pool(){return chosenCats.length?BANK.filter(function(b){return chosenCats.indexOf(b.cat)>=0;}):BANK.slice();}
 
   // ---- 会话 ----
-  var session=[],answers=[],idx=0,wrongs=[];
+  var session=[],answers=[],pendingSel=[],idx=0,wrongs=[];
   var LETTERS=['A','B','C','D'];
+  // ---- 多选题支持：ans 为数组即多选 ----
+  function isMulti(b){return Array.isArray(b.ans);}
+  function ansArr(b){return isMulti(b)?b.ans.slice().sort(function(x,y){return x-y;}):[b.ans];}
+  function ansText(b){return ansArr(b).map(function(x){return '【'+LETTERS[x]+'】'+b.opts[x];}).join('　');}
+  function pickedText(b,a){return (Array.isArray(a)?a:[a]).map(function(x){return '【'+LETTERS[x]+'】'+b.opts[x];}).join('　');}
+  // 学员的作答是否与正确答案完全一致（多选须全部选对）
+  function sameAns(a,b){
+    if(a===null||a===undefined)return false;
+    var t=ansArr(b);
+    if(!Array.isArray(a))return !isMulti(b)&&a===b.ans;
+    if(a.length!==t.length)return false;
+    // 按集合比较（b.ans 经选项洗牌后顺序不固定）
+    for(var i=0;i<t.length;i++)if(a.indexOf(t[i])<0)return false;
+    return true;
+  }
+  function isRight(b,a){return sameAns(a,b);}
 
   function start(wrongQs){
     var arr = wrongQs? BANK.filter(function(b){return wrongQs.indexOf(b.q)>=0;}) : pool();
@@ -1690,7 +1721,7 @@ window.BANK=[
     sessionStartTs = Date.now();
     sessionStartHr = nowHr();
     arr.forEach(shuffleOpts);
-    session=arr;answers=new Array(session.length).fill(null);idx=0;
+    session=arr;answers=new Array(session.length).fill(null);pendingSel=new Array(session.length).fill(null);idx=0;
     wrongs=[];switchView('viewQuiz');render();
     startTimer();
   }
@@ -1726,32 +1757,59 @@ window.BANK=[
     $('progFill').style.width=((idx+1)/total*100)+'%';
     var fb=$('fbBox');fb.className='feedback';fb.innerHTML='';
     var b=session[idx];
-    $('qTag').textContent=b.cat;
-    $('catNow').textContent='章节：'+b.cat+'　·　本轮 '+total+' 题';
+    var multi=isMulti(b);
+    $('qTag').textContent=multi?(b.cat+' · 多选'):b.cat;
+    $('qTag').className='tag'+(multi?' multi':'');
+    $('catNow').textContent='章节：'+b.cat+'　·　本轮 '+total+' 题'+(multi?'　·　多选题':'');
     $('qText').textContent=''+(idx+1)+'. '+b.q;
+    var mh=$('multiHint');if(mh) mh.classList.toggle('hidden',!multi);
     var list=$('optList');list.innerHTML='';
     b.opts.forEach(function(o,oi){
-      var d=document.createElement('div');d.className='opt';d.innerHTML='<span class="let">'+LETTERS[oi]+'</span><span>'+o+'</span>';
-      d.onclick=function(){if(answers[idx]===null){answers[idx]=oi;mark(idx,true);}};
+      var d=document.createElement('div');d.className='opt'+(multi?' pick':'');d.innerHTML='<span class="let">'+LETTERS[oi]+'</span><span>'+o+'</span>';
+      if(multi){
+        // 多选：点选切换，确认前可反复修改
+        d.onclick=function(){
+          if(answers[idx]!==null)return;
+          var s=pendingSel[idx]||[];
+          var k=s.indexOf(oi);
+          if(k>=0)s.splice(k,1);else s.push(oi);
+          pendingSel[idx]=s;
+          var els=Array.prototype.slice.call(list.children);
+          els.forEach(function(e,j){e.classList.toggle('sel',s.indexOf(j)>=0);});
+          $('btnNext').textContent=s.length?'确定答案 ✓':(idx===total-1?'查看成绩 ✓':'下一题 →');
+        };
+      }else{
+        d.onclick=function(){if(answers[idx]===null){answers[idx]=oi;mark(idx,true);}};
+      }
       list.appendChild(d);
     });
     if(answers[idx]!==null)mark(idx);
+    else if(multi){
+      var s0=pendingSel[idx]||[];
+      Array.prototype.forEach.call(list.children,function(e,j){e.classList.toggle('sel',s0.indexOf(j)>=0);});
+      $('btnNext').textContent=s0.length?'确定答案 ✓':(idx===total-1?'查看成绩 ✓':'下一题 →');
+    }
     $('btnPrev').style.visibility=idx===0?'hidden':'visible';
-    $('btnNext').textContent=(idx===total-1)?'查看成绩 ✓':'下一题 →';
+    if(!(multi&&answers[idx]===null)) $('btnNext').textContent=(idx===total-1)?'查看成绩 ✓':'下一题 →';
   }
 
   function mark(i,scroll){
-    var b=session[i],oi=answers[i],cur=b.ans;
+    var b=session[i],oi=answers[i],cur=ansArr(b),multi=isMulti(b);
+    var mine=Array.isArray(oi)?oi:[oi];
     var els=Array.prototype.slice.call($('optList').children);
     var fb=$('fbBox');
     els.forEach(function(e,j){
-      e.classList.remove('right','wrong','dim');
-      if(j===cur)e.classList.add('right');
-      else if(j===oi)e.classList.add('wrong');
-      else e.classList.add('dim');
+      e.classList.remove('right','wrong','dim','sel');
+      var isCur=cur.indexOf(j)>=0, isMine=mine.indexOf(j)>=0;
+      if(isCur)e.classList.add('right');            // 正确答案：绿色（无论学员是否选中）
+      if(isMine&&!isCur)e.classList.add('wrong');   // 学员误选：红色
+      if(!isCur&&!isMine)e.classList.add('dim');
     });
-    if(oi===cur){fb.className='feedback ok show';fb.innerHTML='<b>✓ 回答正确</b>　答对了，继续保持。';}
-    else{fb.className='feedback no show';fb.innerHTML='<b>✗ 答错了</b><span class="right-ans">正确答案：【'+LETTERS[cur]+'】'+b.opts[cur]+'</span>';}
+    if(sameAns(oi,b)){fb.className='feedback ok show';fb.innerHTML='<b>✓ 回答正确</b>　答对了，继续保持。';}
+    else{
+      var extra=multi?('你选择了：'+pickedText(b,oi)+'<br><span style="font-size:12px">多选题须全部选对、不多选不少选才得分</span>'):'';
+      fb.className='feedback no show';fb.innerHTML='<b>✗ 答错了</b><span class="right-ans">正确答案：'+ansText(b)+'</span>'+(extra?'<span class="right-ans" style="color:var(--cream-soft)">'+extra+'</span>':'');
+    }
     var done=answers.filter(function(a){return a!==null;}).length;
     $('scoreLive').textContent='已答 '+done+' / '+session.length;
     $('btnNext').textContent=(i===session.length-1)?'查看成绩 ✓':'下一题 →';
@@ -1760,7 +1818,16 @@ window.BANK=[
 
   $('btnPrev').onclick=function(){if(idx>0){idx--;render();}};
   $('btnNext').onclick=function(){
-    if(answers[idx]===null){showAlert('请先选择一个答案再继续');return;}
+    var b=session[idx];
+    if(answers[idx]===null){
+      if(isMulti(b)){
+        // 多选：此时点击 = 确认答案
+        var sel=(pendingSel[idx]||[]).slice().sort(function(x,y){return x-y;});
+        if(!sel.length){showAlert('这是多选题：请先勾选答案（可多选），再点「确定答案」');return;}
+        answers[idx]=sel;mark(idx,true);return;
+      }
+      showAlert('请先选择一个答案再继续');return;
+    }
     if(idx<session.length-1){idx++;render();}else{showResult();}
   };
   $('btnQuit').onclick=function(){showConfirm('提前结束本轮？将按已答题目计分。', function(){showResult();});};
@@ -1768,7 +1835,7 @@ window.BANK=[
   function showResult(){
     stopTimer();
     var total=session.length,right=0;wrongs=[];
-    session.forEach(function(b,i){if(answers[i]===b.ans)right++;else wrongs.push(b);});
+    session.forEach(function(b,i){if(isRight(b,answers[i]))right++;else wrongs.push(b);});
     var pct=total?Math.round(right/total*100):0;
     $('scorePct').textContent=pct+'%';$('scoreFrac').textContent=right+' / '+total;
     $('ring').style.setProperty('--p',(pct*3.6)+'deg');
@@ -1778,7 +1845,7 @@ window.BANK=[
       +'<div class="row2"><span>答错</span><span style="color:#e06b5b">'+(total-right)+'</span></div>'
       +'<div class="row2"><span>正确率</span><span style="color:#c89a63">'+pct+'%</span></div>'
       +'<div class="row2"><span>用时</span><span style="color:#ff7e6b;font-variant-numeric:tabular-nums">'+durMsTxt+'</span></div>';
-    var cmap={};session.forEach(function(b,i){(cmap[b.cat]=cmap[b.cat]||{t:0,r:0});cmap[b.cat].t++;if(answers[i]===b.ans)cmap[b.cat].r++;});
+    var cmap={};session.forEach(function(b,i){(cmap[b.cat]=cmap[b.cat]||{t:0,r:0});cmap[b.cat].t++;if(isRight(b,answers[i]))cmap[b.cat].r++;});
     s+='<div class="lbl2">章节正确率</div>';
     Object.keys(cmap).forEach(function(c){var v=cmap[c],pp=Math.round(v.r/v.t*100);
       s+='<div class="csrow"><span class="name">'+c+'</span><div class="track"><div class="fill" style="width:'+pp+'%"></div></div><span class="pct">'+pp+'%</span></div>';});
@@ -1795,7 +1862,7 @@ window.BANK=[
     if(reviewOpen){rv.classList.add('hidden');reviewOpen=false;this.textContent=wrongs.length?'错题回顾（'+wrongs.length+'）':'错题回顾';return;}
     if(!rv.innerHTML){
       if(!wrongs.length){rv.innerHTML='<div class="empty-note">太棒了，本轮没有错题 ☕</div>';}
-      else{var h='';wrongs.forEach(function(b){h+='<div class="rev-item"><div class="rcat">'+b.cat+'</div><div class="rq">'+b.q+'</div><div class="ra">✔ 正确答案：【'+LETTERS[b.ans]+'】'+b.opts[b.ans]+'</div></div>';});rv.innerHTML=h;}
+      else{var h='';wrongs.forEach(function(b){var i=session.indexOf(b);var mine=isMulti(b)?('<div class="rmine">✗ 你选择了：'+pickedText(b,answers[i])+'</div>'):'';h+='<div class="rev-item"><div class="rcat">'+b.cat+(isMulti(b)?' · 多选':'')+'</div><div class="rq">'+b.q+'</div><div class="ra">✔ 正确答案：'+ansText(b)+'</div>'+mine+'</div>';});rv.innerHTML=h;}
     }
     rv.classList.remove('hidden');reviewOpen=true;this.textContent='收起错题 ▲';
   };
